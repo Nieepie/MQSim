@@ -211,6 +211,9 @@
     <ClCompile Include="src\host\SATA_HBA.cpp">
       <Filter>host</Filter>
     </ClCompile>
+    <ClCompile Include="src\ssd\FHE_Unit.cpp">
+      <Filter>ssd</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\exec\Device_Parameter_Set.h">
@@ -472,6 +475,9 @@
       <Filter>host</Filter>
     </ClInclude>
     <ClInclude Include="src\ssd\Host_Interface_NVMe_Priorities.h">
+      <Filter>ssd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ssd\FHE_Unit.h">
       <Filter>ssd</Filter>
     </ClInclude>
   </ItemGroup>

@@ -66,5 +66,9 @@
 			<Page_Capacity>16384</Page_Capacity>
 			<Page_Metadat_Capacity>1024</Page_Metadat_Capacity>
 		</Flash_Parameter_Set>
+		<FHE_Add_Latency_Per_Poly>5140</FHE_Add_Latency_Per_Poly> <!-- 1028*5ns -->
+		<FHE_Mul_Latency_Per_Poly>98255</FHE_Mul_Latency_Per_Poly> <!-- 19651*5ns -->
+		<FHE_Poly_Size_Bytes>2048</FHE_Poly_Size_Bytes> <!-- Assuming each coefficient is 16 bit -->
+		<FHE_Unit_Count>1</FHE_Unit_Count>
 	</Device_Parameter_Set>
 </Execution_Parameter_Set>
