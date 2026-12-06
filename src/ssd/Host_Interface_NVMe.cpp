@@ -97,6 +97,13 @@ inline void Input_Stream_Manager_NVMe::Handle_arrived_write_data(User_Request *r
 
 inline void Input_Stream_Manager_NVMe::Handle_serviced_request(User_Request *request)
 {
+	//Flash reads of both operands are done: now run the FHE unit and complete the request later
+	if (request->FHE_op != FHE_Op_Type::NONE && !request->FHE_compute_done)
+	{
+		sim_time_type done = FHE_Unit::Reserve(request->FHE_op, request->Size_in_byte, Simulator->Time());
+		Simulator->Register_sim_event(done, host_interface, request, 0);
+		return;
+	}
 	stream_id_type stream_id = request->Stream_id;
 	((Input_Stream_NVMe *)input_streams[request->Stream_id])->Waiting_user_requests.remove(request);
 	((Input_Stream_NVMe *)input_streams[stream_id])->On_the_fly_requests--;
@@ -169,12 +176,15 @@ inline void Input_Stream_Manager_NVMe::inform_host_request_completed(stream_id_t
 
 void Input_Stream_Manager_NVMe::segment_user_request(User_Request *user_request)
 {
-	LHA_type lsa = user_request->Start_LBA;
 	unsigned int req_size = user_request->SizeInSectors;
-
 	page_status_type access_status_bitmap = 0;
-	unsigned int handled_sectors_count = 0;
 	unsigned int transaction_size = 0;
+
+	//An FHE request has two operands; every operand is segmented exactly like a normal read
+	for (int operand = 0; operand < (user_request->FHE_op == FHE_Op_Type::NONE ? 1 : 2); operand++)
+	{
+	LHA_type lsa = (operand == 0) ? user_request->Start_LBA : user_request->Start_LBA2;
+	unsigned int handled_sectors_count = 0;
 	while (handled_sectors_count < req_size)
 	{
 		//Check if LSA is in the correct range allocted to the stream
@@ -212,6 +222,7 @@ void Input_Stream_Manager_NVMe::segment_user_request(User_Request *user_request)
 		lsa = lsa + transaction_size;
 		handled_sectors_count += transaction_size;
 	}
+	}//operand loop
 }
 
 Request_Fetch_Unit_NVMe::Request_Fetch_Unit_NVMe(Host_Interface_Base *host_interface) : Request_Fetch_Unit_Base(host_interface), current_phase(0xffff), number_of_sent_cqe(0) {}
@@ -302,6 +313,15 @@ void Request_Fetch_Unit_NVMe::Process_pcie_read_message(uint64_t address, void *
 		case NVME_WRITE_OPCODE:
 			new_request->Type = UserRequestType::WRITE;
 			new_request->Start_LBA = ((LHA_type)sqe->Command_specific[1]) << 31 | (LHA_type)sqe->Command_specific[0]; //Command Dword 10 and Command Dword 11
+			new_request->SizeInSectors = sqe->Command_specific[2] & (LHA_type)(0x0000ffff);
+			new_request->Size_in_byte = new_request->SizeInSectors * SECTOR_SIZE_IN_BYTE;
+			break;
+		case NVME_FHE_ADD_OPCODE:
+		case NVME_FHE_MUL_OPCODE:
+			new_request->Type = UserRequestType::READ;//Flash-wise an FHE op is a read; the compute phase is added on completion
+			new_request->FHE_op = (sqe->Opcode == NVME_FHE_ADD_OPCODE) ? FHE_Op_Type::ADD : FHE_Op_Type::MUL;
+			new_request->Start_LBA = ((LHA_type)sqe->Command_specific[1]) << 31 | (LHA_type)sqe->Command_specific[0];
+			new_request->Start_LBA2 = ((LHA_type)sqe->Command_specific[4]) << 31 | (LHA_type)sqe->Command_specific[3];
 			new_request->SizeInSectors = sqe->Command_specific[2] & (LHA_type)(0x0000ffff);
 			new_request->Size_in_byte = new_request->SizeInSectors * SECTOR_SIZE_IN_BYTE;
 			break;
@@ -407,7 +427,12 @@ void Host_Interface_NVMe::Start_simulation()
 {
 }
 
-void Host_Interface_NVMe::Execute_simulator_event(MQSimEngine::Sim_Event *event) {}
+void Host_Interface_NVMe::Execute_simulator_event(MQSimEngine::Sim_Event *event)
+{
+	User_Request *request = (User_Request *)event->Parameters;
+	request->FHE_compute_done = true;
+	input_stream_manager->Handle_serviced_request(request); //re-enter: now completes the request normally
+}
 
 uint16_t Host_Interface_NVMe::Get_submission_queue_depth()
 {

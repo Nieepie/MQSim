@@ -23,6 +23,7 @@ public:
 	Host_IO_Request *Generate_next_request();
 	void NVMe_consume_io_request(Completion_Queue_Entry *);
 	void SATA_consume_io_request(Host_IO_Request *);
+	void Set_FHE_mix(double add_ratio, double mul_ratio) { fhe_add_ratio = add_ratio; fhe_mul_ratio = mul_ratio; }
 	void Start_simulation();
 	void Validate_simulation_config();
 	void Execute_simulator_event(MQSimEngine::Sim_Event *);
@@ -30,6 +31,7 @@ public:
 						page_status_type (*Find_NVM_subunit_access_bitmap)(LHA_type lha));
 
 private:
+	double fhe_add_ratio = 0.0, fhe_mul_ratio = 0.0;//fraction of requests that are FHE ops (they are carved out of the read ratio)
 	double read_ratio;
 	double working_set_ratio;
 	Utils::RandomGenerator *random_request_type_generator;

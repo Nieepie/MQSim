@@ -384,10 +384,12 @@ IO_Flow_Base::IO_Flow_Base(const sim_object_id_type &name, uint16_t flow_id, LHA
 
 		sqe->Command_Identifier = request->IO_queue_info;
 		if (request->Type == Host_IO_Request_Type::READ) {
-			sqe->Opcode = NVME_READ_OPCODE;
+			sqe->Opcode = (request->FHE_op == Host_FHE_Op::ADD) ? NVME_FHE_ADD_OPCODE : (request->FHE_op == Host_FHE_Op::MUL) ? NVME_FHE_MUL_OPCODE : NVME_READ_OPCODE;
 			sqe->Command_specific[0] = (uint32_t) request->Start_LBA;
 			sqe->Command_specific[1] = (uint32_t)(request->Start_LBA >> 32);
 			sqe->Command_specific[2] = ((uint32_t)((uint16_t)request->LBA_count)) & (uint32_t)(0x0000ffff);
+			sqe->Command_specific[3] = (uint32_t)request->Start_LBA2;//Command Dword 13/14: second operand
+			sqe->Command_specific[4] = (uint32_t)(request->Start_LBA2 >> 32);
 			sqe->PRP_entry_1 = (DATA_MEMORY_REGION);//Dummy addresses, just to emulate data read/write access
 			sqe->PRP_entry_2 = (DATA_MEMORY_REGION + 0x1000);//Dummy addresses
 		} else {

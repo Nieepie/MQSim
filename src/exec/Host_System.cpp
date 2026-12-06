@@ -58,6 +58,7 @@ Host_System::Host_System(Host_Parameter_Set* parameters, bool preconditioning_re
 					flow_param->Average_No_of_Reqs_in_Queue, flow_param->Generated_Aligned_Addresses, flow_param->Address_Alignment_Unit,
 					flow_param->Seed, flow_param->Stop_Time, flow_param->Initial_Occupancy_Percentage / double(100.0), flow_param->Total_Requests_To_Generate, ssd_host_interface->GetType(), this->PCIe_root_complex, this->SATA_hba,
 					parameters->Enable_ResponseTime_Logging, parameters->ResponseTime_Logging_Period_Length, parameters->Input_file_path + ".IO_Flow.No_" + std::to_string(flow_id) + ".log");
+				((Host_Components::IO_Flow_Synthetic*)io_flow)->Set_FHE_mix(flow_param->FHE_Add_Percentage / 100.0, flow_param->FHE_Mul_Percentage / 100.0);
 				this->IO_flows.push_back(io_flow);
 				break;
 			}

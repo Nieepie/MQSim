@@ -32,7 +32,10 @@ Host_IO_Request *IO_Flow_Trace_Based::Generate_next_request()
 	}
 
 	Host_IO_Request *request = new Host_IO_Request;
-	if (current_trace_line[ASCIITraceTypeColumn].compare(ASCIITraceWriteCode) == 0)
+	//Utils::Helper_Functions::Tokenize() keeps the delimiter in every token except the last one ("3 " != "3"),
+	//so the type column must be parsed as a number as soon as it is no longer the last column of the line
+	int op_code = (int)std::strtol(current_trace_line[ASCIITraceTypeColumn].c_str(), NULL, 10);
+	if (op_code == ASCIITraceWriteCodeInteger)
 	{
 		request->Type = Host_IO_Request_Type::WRITE;
 		STAT_generated_write_request_count++;
@@ -41,6 +44,19 @@ Host_IO_Request *IO_Flow_Trace_Based::Generate_next_request()
 	{
 		request->Type = Host_IO_Request_Type::READ;
 		STAT_generated_read_request_count++;
+		if (op_code == ASCIITraceFheAddCodeInteger || op_code == ASCIITraceFheMulCodeInteger)
+		{
+			request->FHE_op = (op_code == ASCIITraceFheAddCodeInteger) ? Host_FHE_Op::ADD : Host_FHE_Op::MUL;
+			if (current_trace_line.size() <= ASCIITraceAddress2Column)
+			{
+				PRINT_ERROR("FHE trace line without second operand address!")
+			}
+			request->Start_LBA2 = std::strtoull(current_trace_line[ASCIITraceAddress2Column].c_str(), NULL, 0);
+			if (request->Start_LBA2 <= (end_lsa_on_device - start_lsa_on_device))
+				request->Start_LBA2 += start_lsa_on_device;
+			else
+				request->Start_LBA2 = start_lsa_on_device + request->Start_LBA2 % (end_lsa_on_device - start_lsa_on_device);
+		}
 	}
 
 	char *pEnd;
@@ -92,7 +108,7 @@ void IO_Flow_Trace_Based::Start_simulation()
 		Utils::Helper_Functions::Remove_cr(trace_line);
 		current_trace_line.clear();
 		Utils::Helper_Functions::Tokenize(trace_line, ASCIILineDelimiter, current_trace_line);
-		if (current_trace_line.size() != ASCIIItemsPerLine)
+		if (current_trace_line.size() < ASCIIItemsPerLine)
 		{
 			break;
 		}
@@ -201,7 +217,7 @@ void IO_Flow_Trace_Based::Get_statistics(Utils::Workload_Statistics &stats, LPA_
 		Utils::Helper_Functions::Remove_cr(trace_line);
 		line_splitted.clear();
 		Utils::Helper_Functions::Tokenize(trace_line, ASCIILineDelimiter, line_splitted);
-		if (line_splitted.size() != ASCIIItemsPerLine)
+		if (line_splitted.size() < ASCIIItemsPerLine)
 		{
 			break;
 		}

@@ -37,6 +37,10 @@ public:
 	static SSD_Components::CMT_Sharing_Mode CMT_Sharing_Mode;//How the entire CMT space is shared among concurrently running flows
 	static SSD_Components::Flash_Plane_Allocation_Scheme_Type Plane_Allocation_Scheme;
 	static SSD_Components::Flash_Scheduling_Type Transaction_Scheduling_Policy;
+	static sim_time_type FHE_Add_Latency_Per_Poly;//ns
+	static sim_time_type FHE_Mul_Latency_Per_Poly;//ns
+	static unsigned int FHE_Poly_Size_Bytes;
+	static unsigned int FHE_Unit_Count;
 	static double Overprovisioning_Ratio;//The ratio of spare space with respect to the whole available storage space of SSD
 	static double GC_Exec_Threshold;//The threshold for the ratio of free pages that used to trigger GC
 	static SSD_Components::GC_Block_Selection_Policy_Type GC_Block_Selection_Policy;

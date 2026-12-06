@@ -82,7 +82,13 @@ IO_Flow_Synthetic::IO_Flow_Synthetic(const sim_object_id_type &name, uint16_t fl
 		}
 		
 		Host_IO_Request* request = new Host_IO_Request;
-		if (random_request_type_generator->Uniform(0, 1) <= read_ratio) {
+		double type_draw = random_request_type_generator->Uniform(0, 1);
+		double fhe_total = fhe_add_ratio + fhe_mul_ratio;
+		if (type_draw <= fhe_total) {//FHE op: a read of two operands
+			request->Type = Host_IO_Request_Type::READ;
+			request->FHE_op = (type_draw <= fhe_add_ratio) ? Host_FHE_Op::ADD : Host_FHE_Op::MUL;
+			STAT_generated_read_request_count++;
+		} else if (type_draw <= fhe_total + (read_ratio < 0 ? 0 : read_ratio)) {
 			request->Type = Host_IO_Request_Type::READ;
 			STAT_generated_read_request_count++;
 		} else {
@@ -158,6 +164,15 @@ IO_Flow_Synthetic::IO_Flow_Synthetic(const sim_object_id_type &name, uint16_t fl
 
 		if (generate_aligned_addresses) {
 			request->Start_LBA -= request->Start_LBA % alignment_value;
+		}
+		if (request->FHE_op != Host_FHE_Op::NONE) {//second operand: independent uniform draw inside the flow's LBA range
+			request->Start_LBA2 = random_address_generator->Uniform_ulong(start_lsa_on_device, end_lsa_on_device);
+			if (request->Start_LBA2 + request->LBA_count > end_lsa_on_device) {
+				request->Start_LBA2 = start_lsa_on_device;
+			}
+			if (generate_aligned_addresses) {
+				request->Start_LBA2 -= request->Start_LBA2 % alignment_value;
+			}
 		}
 		STAT_generated_request_count++;
 		request->Arrival_time = Simulator->Time();

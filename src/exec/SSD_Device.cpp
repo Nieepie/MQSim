@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <ctime>
 #include "SSD_Device.h"
+#include "../ssd/FHE_Unit.h"
 #include "../ssd/ONFI_Channel_Base.h"
 #include "../ssd/Flash_Block_Manager.h"
 #include "../ssd/Data_Cache_Manager_Flash_Advanced.h"
@@ -348,6 +349,10 @@ SSD_Device::SSD_Device(Device_Parameter_Set *parameters, std::vector<IO_Flow_Par
 		device->Cache_manager = dcm;
 
 		//Step 10: create Host_Interface
+		SSD_Components::FHE_Unit::Add_latency_per_poly = parameters->FHE_Add_Latency_Per_Poly;
+		SSD_Components::FHE_Unit::Mul_latency_per_poly = parameters->FHE_Mul_Latency_Per_Poly;
+		SSD_Components::FHE_Unit::Poly_size_in_byte = parameters->FHE_Poly_Size_Bytes;
+		SSD_Components::FHE_Unit::Unit_count = parameters->FHE_Unit_Count;
 		switch (parameters->HostInterface_Type)
 		{
 		case HostInterface_Types::NVME:

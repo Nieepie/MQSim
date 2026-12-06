@@ -11,6 +11,9 @@ enum class HostInterface_Types { SATA, NVME };
 #define NVME_WRITE_OPCODE 0x0001
 #define NVME_READ_OPCODE 0x0002
 
+#define NVME_FHE_ADD_OPCODE 0x0080 //vendor-specific I/O opcode range (0x80-0xFF)
+#define NVME_FHE_MUL_OPCODE 0x0081
+
 #define SATA_WRITE_OPCODE 0x0001
 #define SATA_READ_OPCODE 0x0002
 

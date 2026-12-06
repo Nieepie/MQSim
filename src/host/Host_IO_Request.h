@@ -6,6 +6,7 @@
 namespace Host_Components
 {
 	enum class Host_IO_Request_Type { READ, WRITE };
+	enum class Host_FHE_Op { NONE, ADD, MUL };
 	class Host_IO_Request
 	{
 	public:
@@ -14,6 +15,8 @@ namespace Host_Components
 		LHA_type Start_LBA;
 		unsigned int LBA_count;
 		Host_IO_Request_Type Type;
+		Host_FHE_Op FHE_op = Host_FHE_Op::NONE;//FHE requests are READ requests with a second operand
+		LHA_type Start_LBA2 = 0;//Start LBA of the second operand (only if FHE_op != NONE)
 		uint16_t IO_queue_info;
 		uint16_t Source_flow_id;//Only used in SATA host interface
 	};

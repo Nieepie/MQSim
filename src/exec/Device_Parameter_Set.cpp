@@ -24,6 +24,10 @@ unsigned int Device_Parameter_Set::CMT_Capacity = 2 * 1024 * 1024;//Size of SRAM
 SSD_Components::CMT_Sharing_Mode Device_Parameter_Set::CMT_Sharing_Mode = SSD_Components::CMT_Sharing_Mode::SHARED;//How the entire CMT space is shared among concurrently running flows
 SSD_Components::Flash_Plane_Allocation_Scheme_Type Device_Parameter_Set::Plane_Allocation_Scheme = SSD_Components::Flash_Plane_Allocation_Scheme_Type::CWDP;
 SSD_Components::Flash_Scheduling_Type Device_Parameter_Set::Transaction_Scheduling_Policy = SSD_Components::Flash_Scheduling_Type::OUT_OF_ORDER;
+sim_time_type Device_Parameter_Set::FHE_Add_Latency_Per_Poly = 128;
+sim_time_type Device_Parameter_Set::FHE_Mul_Latency_Per_Poly = 0;
+unsigned int Device_Parameter_Set::FHE_Poly_Size_Bytes = 1024;
+unsigned int Device_Parameter_Set::FHE_Unit_Count = 1;
 double Device_Parameter_Set::Overprovisioning_Ratio = 0.07;//The ratio of spare space with respect to the whole available storage space of SSD
 double Device_Parameter_Set::GC_Exec_Threshold = 0.05;//The threshold for the ratio of free pages that used to trigger GC
 SSD_Components::GC_Block_Selection_Policy_Type Device_Parameter_Set::GC_Block_Selection_Policy = SSD_Components::GC_Block_Selection_Policy_Type::RGA;
@@ -272,6 +276,22 @@ void Device_Parameter_Set::XML_serialize(Utils::XmlWriter& xmlwriter)
 		default:
 			break;
 	}
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "FHE_Add_Latency_Per_Poly";
+	val = std::to_string(FHE_Add_Latency_Per_Poly);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "FHE_Mul_Latency_Per_Poly";
+	val = std::to_string(FHE_Mul_Latency_Per_Poly);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "FHE_Poly_Size_Bytes";
+	val = std::to_string(FHE_Poly_Size_Bytes);
+	xmlwriter.Write_attribute_string(attr, val);
+
+	attr = "FHE_Unit_Count";
+	val = std::to_string(FHE_Unit_Count);
 	xmlwriter.Write_attribute_string(attr, val);
 
 	attr = "Overprovisioning_Ratio";
@@ -547,6 +567,14 @@ void Device_Parameter_Set::XML_deserialize(rapidxml::xml_node<> *node)
 				} else {
 					PRINT_ERROR("Unknown transaction scheduling type specified in the SSD configuration file")
 				}
+			} else if (strcmp(param->name(), "FHE_Add_Latency_Per_Poly") == 0) {
+				FHE_Add_Latency_Per_Poly = std::stoull(param->value());
+			} else if (strcmp(param->name(), "FHE_Mul_Latency_Per_Poly") == 0) {
+				FHE_Mul_Latency_Per_Poly = std::stoull(param->value());
+			} else if (strcmp(param->name(), "FHE_Poly_Size_Bytes") == 0) {
+				FHE_Poly_Size_Bytes = std::stoul(param->value());
+			} else if (strcmp(param->name(), "FHE_Unit_Count") == 0) {
+				FHE_Unit_Count = std::stoul(param->value());
 			} else if (strcmp(param->name(), "Overprovisioning_Ratio") == 0) {
 				std::string val = param->value();
 				Overprovisioning_Ratio = std::stod(val);

@@ -7,6 +7,7 @@
 #include "../sim/Sim_Defs.h"
 #include "Host_Interface_Defs.h"
 #include "NVM_Transaction.h"
+#include "FHE_Unit.h"
 
 namespace SSD_Components
 {
@@ -28,6 +29,9 @@ namespace SSD_Components
 		unsigned int Size_in_byte;
 		unsigned int SizeInSectors;
 		UserRequestType Type;
+		FHE_Op_Type FHE_op = FHE_Op_Type::NONE;//FHE requests are READ requests with a second operand and a compute phase
+		LHA_type Start_LBA2 = 0;//second operand
+		bool FHE_compute_done = false;//set once the FHE unit has finished; the request may then be completed
 		stream_id_type Stream_id;
 		bool ToBeIgnored;
 		void* IO_command_info;//used to store host I/O command info

@@ -3,9 +3,11 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LocalDebuggerCommandArguments>-i ssdconfig.xml -w workload.xml</LocalDebuggerCommandArguments>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerCommandArgumentsHistory>-i ssdconfig.xml -w workload.xml|</LocalDebuggerCommandArgumentsHistory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LocalDebuggerCommandArguments>-i ssdconfig.xml -w workload.xml</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>-i ssdconfig2.xml -w workload3.xml</LocalDebuggerCommandArguments>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerCommandArgumentsHistory>-i ssdconfig.xml -w workload.xml|-i ssdconfig.xml -w workload2.xml|-i ssdconfig2.xml -w workload3.xml|</LocalDebuggerCommandArgumentsHistory>
   </PropertyGroup>
 </Project>
